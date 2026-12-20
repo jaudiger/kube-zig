@@ -25,7 +25,7 @@ pub const StorageV1CSIDriver = struct {
     /// metadata is the standard object metadata. metadata.Name indicates the name of the CSI driver that this object refers to; it MUST be the same name returned by the CSI GetPluginName() call for that driver. The driver name must be 63 characters or less, beginning and ending with an alphanumeric character ([a-z0-9A-Z]) with dashes (-), dots (.), and alphanumerics between. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
     metadata: ?meta_v1.MetaV1ObjectMeta = null,
     /// spec represents the specification of the CSI Driver.
-    spec: StorageV1CSIDriverSpec,
+    spec: ?StorageV1CSIDriverSpec = null,
 };
 
 /// CSIDriverList is a collection of CSIDriver objects.
@@ -66,7 +66,7 @@ pub const StorageV1CSIDriverSpec = struct {
     volumeLifecycleModes: ?[]const []const u8 = null,
 };
 
-/// CSINode holds information about all CSI drivers installed on a node. CSI drivers do not need to create the CSINode object directly. As long as they use the node-driver-registrar sidecar container, the kubelet will automatically populate the CSINode object for the CSI driver as part of kubelet plugin registration. CSINode has the same name as a node. If the object is missing, it means either there are no CSI Drivers available on the node, or the Kubelet version is low enough that it doesn't create this object. CSINode has an OwnerReference that points to the corresponding node object.
+/// CSINode holds information about all CSI drivers installed on a node. CSI drivers do not need to create the CSINode object directly. As long as they use the node-driver-registrar sidecar container, the kubelet will automatically populate the CSINode object for the CSI driver as part of kubelet plugin registration. For a driver in spec.driverRegistrations, the kubelet only adds the registration, and external-attacher populates its spec.drivers entry. CSINode has the same name as a node. If the object is missing, it means either there are no CSI Drivers available on the node, or the Kubelet version is low enough that it doesn't create this object. CSINode has an OwnerReference that points to the corresponding node object.
 pub const StorageV1CSINode = struct {
     pub const resource_meta = .{
         .group = "storage.k8s.io",
@@ -84,7 +84,7 @@ pub const StorageV1CSINode = struct {
     /// metadata is the standard object metadata. metadata.name must be the Kubernetes node name.
     metadata: ?meta_v1.MetaV1ObjectMeta = null,
     /// spec is the specification of CSINode
-    spec: StorageV1CSINodeSpec,
+    spec: ?StorageV1CSINodeSpec = null,
     /// status contains health and status information for the node's storage.
     status: ?StorageV1CSINodeStatus = null,
 };
@@ -97,8 +97,16 @@ pub const StorageV1CSINodeDriver = struct {
     name: []const u8,
     /// nodeID of the node from the driver point of view. This field enables Kubernetes to communicate with storage systems that do not share the same nomenclature for nodes. For example, Kubernetes may refer to a given node as "node1", but the storage system may refer to the same node as "nodeA". When Kubernetes issues a command to the storage system to attach a volume to a specific node, it can use this field to refer to the node name using the ID that the storage system will understand, e.g. "nodeA" instead of "node1". This field is required.
     nodeID: []const u8,
-    /// topologyKeys is the list of keys supported by the driver. When a driver is initialized on a cluster, it provides a set of topology keys that it understands (e.g. "company.com/zone", "company.com/region"). When a driver is initialized on a node, it provides the same topology keys along with values. Kubelet will expose these topology keys as labels on its own node object. When Kubernetes does topology aware provisioning, it can use this list to determine which labels it should retrieve from the node object and pass back to the driver. It is possible for different nodes to use different topology keys. This can be empty if driver does not support topology.
+    /// topologyKeys is the list of keys supported by the driver. When a driver is initialized on a cluster, it provides a set of topology keys that it understands (e.g. "company.com/zone", "company.com/region"). When a driver is initialized on a node, it provides the same topology keys along with values. Kubelet will expose these topology keys as labels on its own node object. For a driver in spec.driverRegistrations, external-attacher adds these labels instead. When Kubernetes does topology aware provisioning, it can use this list to determine which labels it should retrieve from the node object and pass back to the driver. It is possible for different nodes to use different topology keys. This can be empty if driver does not support topology.
     topologyKeys: ?[]const []const u8 = null,
+};
+
+/// CSINodeDriverRegistration holds the node ID of a CSI driver whose topology and volume attachment limit are reported by the CSI controller.
+pub const StorageV1CSINodeDriverRegistration = struct {
+    /// name is the name of the CSI driver. This MUST be the same name returned by the CSI GetPluginInfo() call for that driver. This field is required.
+    name: []const u8,
+    /// nodeID is the ID of the node from the driver's point of view, as returned by the driver's NodeGetInfo call. This field is required.
+    nodeID: []const u8,
 };
 
 /// CSINodeList is a collection of CSINode objects.
@@ -115,13 +123,15 @@ pub const StorageV1CSINodeList = struct {
 
 /// CSINodeSpec holds information about the specification of all CSI drivers installed on a node
 pub const StorageV1CSINodeSpec = struct {
-    /// drivers is a list of information of all CSI Drivers existing on a node. If all drivers in the list are uninstalled, this can become empty.
-    drivers: []const StorageV1CSINodeDriver,
+    /// driverRegistrations lists CSI drivers on this node whose topology and volume attachment limit are reported by the CSI controller instead of the node. kubelet adds an entry with the node ID returned by the driver's NodeGetInfo call, and external-attacher then adds the driver to drivers using ControllerGetNodeInfo. An entry's nodeID must match the nodeID of the drivers entry with the same name, if one exists. This is an alpha field and requires enabling the CSIControllerGetNodeInfo feature gate.
+    driverRegistrations: ?[]const StorageV1CSINodeDriverRegistration = null,
+    /// drivers is a list of information of all CSI Drivers existing on a node. If all drivers in the list are uninstalled, this can become empty. A driver in driverRegistrations may be missing from this list until external-attacher adds it.
+    drivers: ?[]const StorageV1CSINodeDriver = null,
 };
 
 /// CSINodeStatus contains health and status information for storage on a node.
 pub const StorageV1CSINodeStatus = struct {
-    /// storageHealth contains backend health reports for CSI drivers registered on the node.
+    /// storageHealth contains backend health reports for CSI drivers registered on the node. This is an alpha field and requires enabling the CSIVolumeHealth feature gate.
     storageHealth: ?[]const StorageV1StorageHealth = null,
 };
 
@@ -211,23 +221,23 @@ pub const StorageV1StorageClassList = struct {
 
 /// StorageHealth contains storage backend health reported by a CSI driver on a node.
 pub const StorageV1StorageHealth = struct {
-    /// healthConditions are the adverse storage backend conditions reported by the CSI driver. At most 16 conditions may be reported.
+    /// healthConditions are the storage backend conditions reported by the CSI driver. At most 16 conditions may be reported. An empty list means the CSI driver either does not support storage health or has not reported it yet. If the driver supports storage health and its storage backend is healthy, the kubelet reports a StorageHealthy condition.
     healthConditions: ?[]const StorageV1StorageHealthCondition = null,
     /// name is the CSI driver name, matching CSINodeDriver.name.
     name: []const u8,
 };
 
-/// StorageHealthCondition represents an adverse health condition reported by a CSI driver for its storage backend on a node.
+/// StorageHealthCondition represents a health condition reported by a CSI driver for its storage backend on a node.
 pub const StorageV1StorageHealthCondition = struct {
     /// accessMode is the access mode affected. Nil means all access modes are affected.
     accessMode: ?[]const u8 = null,
-    /// lastTransitionTime is when this condition first appeared at its current state.
+    /// lastTransitionTime is when this condition first appeared at its current state. lastTransitionTime remains unchanged when only the message changes.
     lastTransitionTime: ?meta_v1.MetaV1Time = null,
-    /// message is a human-readable description. Maximum permitted length of a message is 1024 characters.
+    /// message is a human-readable description. Maximum permitted length of a message is 1024 bytes.
     message: ?[]const u8 = null,
-    /// reason is a brief CamelCase machine-parseable reason. Maximum permitted length of a reason is 256 characters.
+    /// reason is a brief CamelCase machine-parseable reason. Maximum permitted length of a reason is 256 bytes.
     reason: []const u8,
-    /// status is the health status category. One of "StorageUnreachable", "StorageDegraded".
+    /// status is the health status category. Possible values are: - "StorageHealthUnknown": the driver reported an unknown health status, or a status Kubernetes does not recognize; the backend must not be considered healthy. - "StorageUnreachable": the storage backend is unreachable. - "StorageDegraded": the storage backend is functioning with reduced capability. - "StorageHealthy": the storage backend is healthy as seen from this node.
     status: []const u8,
     /// volumeMode is the volume mode affected. Nil means both are affected.
     volumeMode: ?[]const u8 = null,
@@ -236,7 +246,7 @@ pub const StorageV1StorageHealthCondition = struct {
 /// TokenRequest contains parameters of a service account token.
 pub const StorageV1TokenRequest = struct {
     /// audience is the intended audience of the token in "TokenRequestSpec". It will default to the audiences of kube apiserver.
-    audience: []const u8,
+    audience: ?[]const u8 = null,
     /// expirationSeconds is the duration of validity of the token in "TokenRequestSpec". It has the same default value of "ExpirationSeconds" in "TokenRequestSpec".
     expirationSeconds: ?i64 = null,
 };
@@ -299,7 +309,7 @@ pub const StorageV1VolumeAttachmentStatus = struct {
     /// attachError represents the last error encountered during attach operation, if any. This field must only be set by the entity completing the attach operation, i.e. the external-attacher.
     attachError: ?StorageV1VolumeError = null,
     /// attached indicates the volume is successfully attached. This field must only be set by the entity completing the attach operation, i.e. the external-attacher.
-    attached: bool,
+    attached: ?bool = null,
     /// attachmentMetadata is populated with any information returned by the attach operation, upon successful attach, that must be passed into subsequent WaitForAttach or Mount calls. This field must only be set by the entity completing the attach operation, i.e. the external-attacher.
     attachmentMetadata: ?json.ArrayHashMap([]const u8) = null,
     /// detachError represents the last error encountered during detach operation, if any. This field must only be set by the entity completing the detach operation, i.e. the external-attacher.
@@ -326,7 +336,7 @@ pub const StorageV1VolumeAttributesClass = struct {
     /// metadata is the standard object metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
     metadata: ?meta_v1.MetaV1ObjectMeta = null,
     /// parameters hold volume attributes defined by the CSI driver. These values are opaque to the Kubernetes and are passed directly to the CSI driver. The underlying storage provider supports changing these attributes on an existing volume, however the parameters field itself is immutable. To invoke a volume update, a new VolumeAttributesClass should be created with new parameters, and the PersistentVolumeClaim should be updated to reference the new VolumeAttributesClass.
-    parameters: ?json.ArrayHashMap([]const u8) = null,
+    parameters: json.ArrayHashMap([]const u8),
 };
 
 /// VolumeAttributesClassList is a collection of VolumeAttributesClass objects.

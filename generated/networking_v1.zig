@@ -119,7 +119,7 @@ pub const NetworkingV1IngressClass = struct {
     /// metadata is the standard object metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
     metadata: ?meta_v1.MetaV1ObjectMeta = null,
     /// spec is the desired state of the IngressClass. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
-    spec: ?NetworkingV1IngressClassSpec = null,
+    spec: NetworkingV1IngressClassSpec,
 };
 
 /// IngressClassList is a collection of IngressClasses.
@@ -151,7 +151,7 @@ pub const NetworkingV1IngressClassParametersReference = struct {
 /// IngressClassSpec provides information about the class of an Ingress.
 pub const NetworkingV1IngressClassSpec = struct {
     /// controller refers to the name of the controller that should handle this class. This allows for different "flavors" that are controlled by the same controller. For example, you may have different parameters for the same implementing controller. This should be specified as a domain-prefixed path no more than 250 characters in length, e.g. "acme.io/ingress-controller". This field is immutable.
-    controller: ?[]const u8 = null,
+    controller: []const u8,
     /// parameters is a link to a custom resource containing additional configuration for the controller. This is optional if the controller does not require extra parameters.
     parameters: ?NetworkingV1IngressClassParametersReference = null,
 };
@@ -189,9 +189,9 @@ pub const NetworkingV1IngressPortStatus = struct {
     /// error is to record the problem with the service port The format of the error shall comply with the following rules: - built-in error values shall be specified in this file and those shall use
     @"error": ?[]const u8 = null,
     /// port is the port number of the ingress port.
-    port: i32,
+    port: ?i32 = null,
     /// protocol is the protocol of the ingress port. The supported values are: "TCP", "UDP", "SCTP"
-    protocol: []const u8,
+    protocol: ?[]const u8 = null,
 };
 
 /// IngressRule represents the rules mapping the paths under a specified host to the related backend services. Incoming requests are first evaluated for a host match, then routed to the backend associated with the matching IngressRuleValue.

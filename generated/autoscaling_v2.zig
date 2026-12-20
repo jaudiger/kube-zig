@@ -19,11 +19,11 @@ pub const AutoscalingV2ContainerResourceMetricSource = struct {
 /// ContainerResourceMetricStatus indicates the current value of a resource metric known to Kubernetes, as specified in requests and limits, describing a single container in each pod in the current scale target (e.g. CPU or memory).  Such metrics are built in to Kubernetes, and have special scaling options on top of those available to normal per-pod metrics using the "pods" source.
 pub const AutoscalingV2ContainerResourceMetricStatus = struct {
     /// container is the name of the container in the pods of the scaling target
-    container: []const u8,
+    container: ?[]const u8 = null,
     /// current contains the current value for the given metric
-    current: AutoscalingV2MetricValueStatus,
+    current: ?AutoscalingV2MetricValueStatus = null,
     /// name is the name of the resource in question.
-    name: []const u8,
+    name: ?[]const u8 = null,
 };
 
 /// CrossVersionObjectReference contains enough information to let you identify the referred resource.
@@ -47,9 +47,9 @@ pub const AutoscalingV2ExternalMetricSource = struct {
 /// ExternalMetricStatus indicates the current value of a global metric not associated with any Kubernetes object.
 pub const AutoscalingV2ExternalMetricStatus = struct {
     /// current contains the current value for the given metric
-    current: AutoscalingV2MetricValueStatus,
+    current: ?AutoscalingV2MetricValueStatus = null,
     /// metric identifies the target metric by name and selector
-    metric: AutoscalingV2MetricIdentifier,
+    metric: ?AutoscalingV2MetricIdentifier = null,
 };
 
 /// HPAScalingPolicy is a single policy which must hold true for a specified past interval.
@@ -115,10 +115,10 @@ pub const AutoscalingV2HorizontalPodAutoscalerCondition = struct {
     observedGeneration: ?i64 = null,
     /// reason is the reason for the condition's last transition.
     reason: ?[]const u8 = null,
-    /// status is the status of the condition (True, False, Unknown)
-    status: []const u8,
+    /// status is the status of the condition, should be one of True, False, Unknown
+    status: ?[]const u8 = null,
     /// type describes the current condition
-    type: []const u8,
+    type: ?[]const u8 = null,
 };
 
 /// HorizontalPodAutoscalerList is a list of horizontal pod autoscaler objects.
@@ -156,7 +156,7 @@ pub const AutoscalingV2HorizontalPodAutoscalerStatus = struct {
     /// currentReplicas is current number of replicas of pods managed by this autoscaler, as last seen by the autoscaler.
     currentReplicas: ?i32 = null,
     /// desiredReplicas is the desired number of replicas of pods managed by this autoscaler, as last calculated by the autoscaler.
-    desiredReplicas: i32,
+    desiredReplicas: ?i32 = null,
     /// lastScaleTime is the last time the HorizontalPodAutoscaler scaled the number of pods, used by the autoscaler to control how often the number of pods is changed.
     lastScaleTime: ?meta_v1.MetaV1Time = null,
     /// observedGeneration is the most recent generation observed by this autoscaler.
@@ -200,7 +200,7 @@ pub const AutoscalingV2MetricStatus = struct {
     /// resource refers to a resource metric (such as those specified in requests and limits) known to Kubernetes describing each pod in the current scale target (e.g. CPU or memory). Such metrics are built in to Kubernetes, and have special scaling options on top of those available to normal per-pod metrics using the "pods" source.
     resource: ?AutoscalingV2ResourceMetricStatus = null,
     /// type is the type of metric source.  It will be one of "ContainerResource", "External", "Object", "Pods" or "Resource", each corresponds to a matching field in the object.
-    type: []const u8,
+    type: ?[]const u8 = null,
 };
 
 /// MetricTarget defines the target value, average value, or average utilization of a specific metric
@@ -238,11 +238,11 @@ pub const AutoscalingV2ObjectMetricSource = struct {
 /// ObjectMetricStatus indicates the current value of a metric describing a kubernetes object (for example, hits-per-second on an Ingress object).
 pub const AutoscalingV2ObjectMetricStatus = struct {
     /// current contains the current value for the given metric
-    current: AutoscalingV2MetricValueStatus,
+    current: ?AutoscalingV2MetricValueStatus = null,
     /// describedObject specifies the descriptions of a object,such as kind,name apiVersion
-    describedObject: AutoscalingV2CrossVersionObjectReference,
+    describedObject: ?AutoscalingV2CrossVersionObjectReference = null,
     /// metric identifies the target metric by name and selector
-    metric: AutoscalingV2MetricIdentifier,
+    metric: ?AutoscalingV2MetricIdentifier = null,
 };
 
 /// PodsMetricSource indicates how to scale on a metric describing each pod in the current scale target (for example, transactions-processed-per-second). The values will be averaged together before being compared to the target value.
@@ -256,9 +256,9 @@ pub const AutoscalingV2PodsMetricSource = struct {
 /// PodsMetricStatus indicates the current value of a metric describing each pod in the current scale target (for example, transactions-processed-per-second).
 pub const AutoscalingV2PodsMetricStatus = struct {
     /// current contains the current value for the given metric
-    current: AutoscalingV2MetricValueStatus,
+    current: ?AutoscalingV2MetricValueStatus = null,
     /// metric identifies the target metric by name and selector
-    metric: AutoscalingV2MetricIdentifier,
+    metric: ?AutoscalingV2MetricIdentifier = null,
 };
 
 /// ResourceMetricSource indicates how to scale on a resource metric known to Kubernetes, as specified in requests and limits, describing each pod in the current scale target (e.g. CPU or memory).  The values will be averaged together before being compared to the target.  Such metrics are built in to Kubernetes, and have special scaling options on top of those available to normal per-pod metrics using the "pods" source.  Only one "target" type should be set.
@@ -272,7 +272,7 @@ pub const AutoscalingV2ResourceMetricSource = struct {
 /// ResourceMetricStatus indicates the current value of a resource metric known to Kubernetes, as specified in requests and limits, describing each pod in the current scale target (e.g. CPU or memory).  Such metrics are built in to Kubernetes, and have special scaling options on top of those available to normal per-pod metrics using the "pods" source.
 pub const AutoscalingV2ResourceMetricStatus = struct {
     /// current contains the current value for the given metric
-    current: AutoscalingV2MetricValueStatus,
+    current: ?AutoscalingV2MetricValueStatus = null,
     /// name is the name of the resource in question.
-    name: []const u8,
+    name: ?[]const u8 = null,
 };

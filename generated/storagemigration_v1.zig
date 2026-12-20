@@ -20,11 +20,11 @@ pub const StoragemigrationV1StorageVersionMigration = struct {
     apiVersion: ?[]const u8 = null,
     /// Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
     kind: ?[]const u8 = null,
-    /// Standard object metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
+    /// metadata is the standard object metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
     metadata: ?meta_v1.MetaV1ObjectMeta = null,
-    /// Specification of the migration.
-    spec: ?StoragemigrationV1StorageVersionMigrationSpec = null,
-    /// Status of the migration.
+    /// spec is the specification of the migration.
+    spec: StoragemigrationV1StorageVersionMigrationSpec,
+    /// status is the status of the migration.
     status: ?StoragemigrationV1StorageVersionMigrationStatus = null,
 };
 
@@ -42,14 +42,14 @@ pub const StoragemigrationV1StorageVersionMigrationList = struct {
 
 /// Spec of the storage version migration.
 pub const StoragemigrationV1StorageVersionMigrationSpec = struct {
-    /// The resource that is being migrated. The migrator sends requests to the endpoint serving the resource. Immutable.
+    /// resource is the resource that is being migrated. The migrator sends requests to the endpoint serving the resource. Immutable.
     resource: meta_v1.MetaV1GroupResource,
 };
 
 /// Status of the storage version migration.
 pub const StoragemigrationV1StorageVersionMigrationStatus = struct {
-    /// The latest available observations of the migration's current state.
+    /// conditions is the latest available observations of the migration's current state.
     conditions: ?[]const meta_v1.MetaV1Condition = null,
-    /// ResourceVersion to compare with the GC cache for performing the migration. This is the current resource version of given group, version and resource when kube-controller-manager first observes this StorageVersionMigration resource.
+    /// resourceVersion is the resource version to compare with the GC cache for performing the migration. This is the current resource version of given group, version and resource when kube-controller-manager first observes this StorageVersionMigration resource.
     resourceVersion: ?[]const u8 = null,
 };
