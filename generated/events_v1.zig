@@ -18,7 +18,7 @@ pub const EventsV1Event = struct {
     };
 
     /// action is what action was taken/failed regarding to the regarding object. It is machine-readable. This field cannot be empty for new Events and it can have at most 128 characters.
-    action: ?[]const u8 = null,
+    action: []const u8,
     /// APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
     apiVersion: ?[]const u8 = null,
     /// deprecatedCount is the deprecated field assuring backward compatibility with core.v1 Event type.
@@ -38,19 +38,19 @@ pub const EventsV1Event = struct {
     /// note is a human-readable description of the status of this operation. Maximal length of the note is 1kB, but libraries should be prepared to handle values up to 64kB.
     note: ?[]const u8 = null,
     /// reason is why the action was taken. It is human-readable. This field cannot be empty for new Events and it can have at most 128 characters.
-    reason: ?[]const u8 = null,
+    reason: []const u8,
     /// regarding contains the object this Event is about. In most cases it's an Object reporting controller implements, e.g. ReplicaSetController implements ReplicaSets and this event is emitted because it acts on some changes in a ReplicaSet object.
     regarding: ?core_v1.CoreV1ObjectReference = null,
     /// related is the optional secondary object for more complex actions. E.g. when regarding object triggers a creation or deletion of related object.
     related: ?core_v1.CoreV1ObjectReference = null,
     /// reportingController is the name of the controller that emitted this Event, e.g. `kubernetes.io/kubelet`. This field cannot be empty for new Events.
-    reportingController: ?[]const u8 = null,
+    reportingController: []const u8,
     /// reportingInstance is the ID of the controller instance, e.g. `kubelet-xyzf`. This field cannot be empty for new Events and it can have at most 128 characters.
-    reportingInstance: ?[]const u8 = null,
+    reportingInstance: []const u8,
     /// series is data about the Event series this event represents or nil if it's a singleton Event.
     series: ?EventsV1EventSeries = null,
     /// type is the type of this event (Normal, Warning), new types could be added in the future. It is machine-readable. This field cannot be empty for new Events.
-    type: ?[]const u8 = null,
+    type: []const u8,
 };
 
 /// EventList is a list of Event objects.

@@ -274,7 +274,7 @@ pub const AdmissionregistrationV1ParamRef = struct {
     /// namespace is the namespace of the referenced resource. Allows limiting the search for params to a specific namespace. Applies to both `name` and `selector` fields.
     namespace: ?[]const u8 = null,
     /// parameterNotFoundAction controls the behavior of the binding when the resource exists, and name or selector is valid, but there are no parameters matched by the binding. If the value is set to `Allow`, then no matched parameters will be treated as successful validation by the binding. If set to `Deny`, then no matched parameters will be subject to the `failurePolicy` of the policy.
-    parameterNotFoundAction: ?[]const u8 = null,
+    parameterNotFoundAction: []const u8,
     /// selector can be used to match multiple param objects based on their labels. Supply selector: {} to match all resources of the ParamKind.
     selector: ?meta_v1.MetaV1LabelSelector = null,
 };

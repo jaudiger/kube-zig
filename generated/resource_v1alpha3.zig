@@ -8,13 +8,13 @@ const meta_v1 = @import("meta_v1.zig");
 
 /// The device this taint is attached to has the "effect" on any claim which does not tolerate the taint and, through the claim, to pods using the claim.
 pub const ResourceV1alpha3DeviceTaint = struct {
-    /// The effect of the taint on claims that do not tolerate the taint and through such claims on the pods using them.
+    /// effect is the effect of the taint on claims that do not tolerate the taint and through such claims on the pods using them.
     effect: []const u8,
-    /// The taint key to be applied to a device. Must be a label name.
+    /// key is the taint key to be applied to a device. Must be a label name.
     key: []const u8,
-    /// TimeAdded represents the time at which the taint was added or (only in a DeviceTaintRule) the effect was modified. Added automatically during create or update if not set.
+    /// timeAdded represents the time at which the taint was added or (only in a DeviceTaintRule) the effect was modified. Added automatically during create or update if not set.
     timeAdded: ?meta_v1.MetaV1Time = null,
-    /// The taint value corresponding to the taint key. Must be a label value.
+    /// value is the taint value corresponding to the taint key. Must be a label value.
     value: ?[]const u8 = null,
 };
 
@@ -33,11 +33,11 @@ pub const ResourceV1alpha3DeviceTaintRule = struct {
     apiVersion: ?[]const u8 = null,
     /// Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
     kind: ?[]const u8 = null,
-    /// Standard object metadata
+    /// metadata is the standard object metadata.
     metadata: ?meta_v1.MetaV1ObjectMeta = null,
-    /// Spec specifies the selector and one taint.
+    /// spec specifies the selector and one taint.
     spec: ResourceV1alpha3DeviceTaintRuleSpec,
-    /// Status provides information about what was requested in the spec.
+    /// status provides information about what was requested in the spec.
     status: ?ResourceV1alpha3DeviceTaintRuleStatus = null,
 };
 
@@ -55,69 +55,71 @@ pub const ResourceV1alpha3DeviceTaintRuleList = struct {
 
 /// DeviceTaintRuleSpec specifies the selector and one taint.
 pub const ResourceV1alpha3DeviceTaintRuleSpec = struct {
-    /// DeviceSelector defines which device(s) the taint is applied to. All selector criteria must be satisfied for a device to match. The empty selector matches all devices. Without a selector, no devices are matches.
+    /// deviceSelector defines which device(s) the taint is applied to. All selector criteria must be satisfied for a device to match. The empty selector matches all devices. Without a selector, no devices are matches.
     deviceSelector: ?ResourceV1alpha3DeviceTaintSelector = null,
-    /// The taint that gets applied to matching devices.
+    /// taint is the taint that gets applied to matching devices.
     taint: ResourceV1alpha3DeviceTaint,
 };
 
 /// DeviceTaintRuleStatus provides information about an on-going pod eviction.
 pub const ResourceV1alpha3DeviceTaintRuleStatus = struct {
-    /// Conditions provide information about the state of the DeviceTaintRule and the cluster at some point in time, in a machine-readable and human-readable format.
+    /// conditions provide information about the state of the DeviceTaintRule and the cluster at some point in time, in a machine-readable and human-readable format.
     conditions: ?[]const meta_v1.MetaV1Condition = null,
 };
 
 /// DeviceTaintSelector defines which device(s) a DeviceTaintRule applies to. The empty selector matches all devices. Without a selector, no devices are matched.
 pub const ResourceV1alpha3DeviceTaintSelector = struct {
-    /// If device is set, only devices with that name are selected. This field corresponds to slice.spec.devices[].name.
+    /// all explicitly selects every device from every driver in the cluster when set to true. It must not be combined with driver, pool, or device: those must all be unset when all is true.
+    all: ?bool = null,
+    /// device is the name of the device. If device is set, only devices with that name are selected. This field corresponds to slice.spec.devices[].name.
     device: ?[]const u8 = null,
-    /// If driver is set, only devices from that driver are selected. This fields corresponds to slice.spec.driver.
+    /// driver is the driver name. If driver is set, only devices from that driver are selected. This fields corresponds to slice.spec.driver.
     driver: ?[]const u8 = null,
-    /// If pool is set, only devices in that pool are selected.
+    /// pool is the pool name. If pool is set, only devices in that pool are selected.
     pool: ?[]const u8 = null,
 };
 
 /// PartitionTypeStatus reports allocatability for a single partition type, identified by the value of a grouping attribute.
 pub const ResourceV1alpha3PartitionTypeStatus = struct {
-    /// Allocatable is the number of additional devices of this partition type that could still be allocated given current shared-counter consumption.
+    /// allocatable is the number of additional devices of this partition type that could still be allocated given current shared-counter consumption.
     allocatable: i32,
-    /// Attribute is the fully qualified name of the device attribute whose value groups this entry. It is the PartitionTypeAttribute declared by the devices' own slice, or the default named in the request when their slice declares none.
+    /// attribute is the fully qualified name of the device attribute whose value groups this entry. It is the PartitionTypeAttribute declared by the devices' own slice, or the default named in the request when their slice declares none.
     attribute: []const u8,
-    /// Total is the number of devices of this partition type in the pool.
+    /// total is the number of devices of this partition type in the pool.
     total: i32,
-    /// Type is the partition type value (e.g. "Full" or "Half").
+    /// type is the partition type value (e.g. "Full" or "Half").
     type: []const u8,
 };
 
 /// PoolStatus contains status information for a single resource pool.
 pub const ResourceV1alpha3PoolStatus = struct {
-    /// AllocatedDevices is the number of devices currently allocated to claims. A value of 0 means no devices are allocated. May be unset when validationError is set.
+    /// allocatedDevices is the number of devices currently allocated to claims. A value of 0 means no devices are allocated. May be unset when validationError is set.
     allocatedDevices: ?i32 = null,
-    /// AvailableDevices is the number of devices available for allocation. This equals TotalDevices - AllocatedDevices - UnavailableDevices. A value of 0 means no devices are currently available. May be unset when validationError is set.
+    /// availableDevices is the number of devices available for allocation. This equals TotalDevices - AllocatedDevices - UnavailableDevices. A value of 0 means no devices are currently available. May be unset when validationError is set.
     availableDevices: ?i32 = null,
-    /// Driver is the DRA driver name for this pool. Must be a DNS subdomain (e.g., "gpu.example.com").
+    /// driver is the DRA driver name for this pool. Must be a DNS subdomain (e.g., "gpu.example.com").
     driver: []const u8,
-    /// Generation is the pool generation observed across all ResourceSlices in this pool. Only the latest generation is reported. During a generation rollout, if not all slices at the latest generation have been published, the pool is included with a validationError and device counts unset.
+    /// generation is the pool generation observed across all ResourceSlices in this pool. Only the latest generation is reported. During a generation rollout, if not all slices at the latest generation have been published, the pool is included with a validationError and device counts unset.
     generation: i64,
-    /// NodeName is the node this pool is associated with. When omitted, the pool is not associated with a specific node. Must be a valid DNS subdomain name (RFC1123).
+    /// nodeName is the node this pool is associated with. When omitted, the pool is not associated with a specific node. Must be a valid DNS subdomain name (RFC1123).
     nodeName: ?[]const u8 = null,
-    /// PartitionSummary reports allocatability per (attribute, partition type) for a partitionable pool that publishes SharedCounters. Each entry names the grouping attribute it was resolved from: the PartitionTypeAttribute declared by a device's own slice, or for devices whose slice declares none, the default named in the request. A pool that mixes partitions declared under different attributes reports each independently. When no slice declares an attribute and the request names no default, the pool reports no partition summary.
+    /// partitionSummary reports allocatability per (attribute, partition type) for a partitionable pool that publishes SharedCounters. Each entry names the grouping attribute it was resolved from: the PartitionTypeAttribute declared by a device's own slice, or for devices whose slice declares none, the default named in the request. A pool that mixes partitions declared under different attributes reports each independently. When no slice declares an attribute and the request names no default, the pool reports no partition summary.
     partitionSummary: ?[]const ResourceV1alpha3PartitionTypeStatus = null,
-    /// PoolName is the name of the pool. Must be a valid resource pool name (DNS subdomains separated by "/").
+    /// poolName is the name of the pool. Must be a valid resource pool name (DNS subdomains separated by "/").
     poolName: []const u8,
-    /// ResourceSliceCount is the number of ResourceSlices that make up this pool. May be unset when validationError is set.
+    /// resourceSliceCount is the number of ResourceSlices that make up this pool. May be unset when validationError is set.
     resourceSliceCount: ?i32 = null,
-    /// ShareableSummary reports aggregate capacity for a pool that contains devices with AllowMultipleAllocations. It is populated only when at least one device in the pool is shareable.
+    /// shareableSummary reports aggregate capacity for a pool that contains devices with AllowMultipleAllocations. It is populated only when at least one device in the pool is shareable.
     shareableSummary: ?ResourceV1alpha3ShareableSummaryStatus = null,
-    /// TotalDevices is the total number of devices in the pool across all slices. A value of 0 means the pool has no devices. May be unset when validationError is set.
+    /// totalDevices is the total number of devices in the pool across all slices. A value of 0 means the pool has no devices. May be unset when validationError is set.
     totalDevices: ?i32 = null,
-    /// UnavailableDevices is the number of devices that are not available due to taints or other conditions, but are not allocated. A value of 0 means all unallocated devices are available. May be unset when validationError is set.
+    /// unavailableDevices is the number of devices that are not available due to taints or other conditions, but are not allocated. A value of 0 means all unallocated devices are available. May be unset when validationError is set.
     unavailableDevices: ?i32 = null,
-    /// ValidationError is set when the pool's data could not be fully validated (e.g., incomplete slice publication). When set, device count fields and ResourceSliceCount may be unset.
+    /// validationError is set when the pool's data could not be fully validated (e.g., incomplete slice publication). When set, device count fields and ResourceSliceCount may be unset.
     validationError: ?[]const u8 = null,
 };
 
-/// ResourcePoolStatusRequest triggers a one-time calculation of resource pool status based on the provided filters. Once status is set, the request is considered complete and will not be reprocessed. Users should delete and recreate requests to get updated information.
+/// ResourcePoolStatusRequest triggers a one-time calculation of resource pool status based on the provided filters. Once status has a Complete or Failed condition, the request will not be reprocessed. Users should delete and recreate requests to get updated information.
 pub const ResourceV1alpha3ResourcePoolStatusRequest = struct {
     pub const resource_meta = .{
         .group = "resource.k8s.io",
@@ -132,11 +134,11 @@ pub const ResourceV1alpha3ResourcePoolStatusRequest = struct {
     apiVersion: ?[]const u8 = null,
     /// Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
     kind: ?[]const u8 = null,
-    /// Standard object metadata
+    /// metadata is the standard object metadata.
     metadata: meta_v1.MetaV1ObjectMeta,
-    /// Spec defines the filters for which pools to include in the status. The spec is immutable once created.
+    /// spec defines the filters for which pools to include in the status. The spec is immutable once created.
     spec: ResourceV1alpha3ResourcePoolStatusRequestSpec,
-    /// Status is populated by the controller with the calculated pool status. When status is non-nil, the request is considered complete and the entire object becomes immutable.
+    /// status is populated by the controller with the calculated pool status. While pools are still being published, the controller may first set a status with only a WaitingForPools condition. Once status has a Complete or Failed condition, the entire object becomes immutable.
     status: ?ResourceV1alpha3ResourcePoolStatusRequestStatus = null,
 };
 
@@ -154,44 +156,44 @@ pub const ResourceV1alpha3ResourcePoolStatusRequestList = struct {
 
 /// ResourcePoolStatusRequestSpec defines the filters for the pool status request.
 pub const ResourceV1alpha3ResourcePoolStatusRequestSpec = struct {
-    /// DefaultPartitionTypeAttribute optionally names a device attribute (by its fully qualified name, e.g. "gpu.example.com/profile") to use as the default grouping attribute for partitionable devices whose slice has not declared one themselves.
+    /// defaultPartitionTypeAttribute optionally names a device attribute (by its fully qualified name, e.g. "gpu.example.com/profile") to use as the default grouping attribute for partitionable devices whose slice has not declared one themselves.
     defaultPartitionTypeAttribute: ?[]const u8 = null,
-    /// Driver specifies the DRA driver name to filter pools. Only pools from ResourceSlices with this driver will be included. Must be a DNS subdomain (e.g., "gpu.example.com").
+    /// driver specifies the DRA driver name to filter pools. Only pools from ResourceSlices with this driver will be included. Must be a DNS subdomain (e.g., "gpu.example.com").
     driver: []const u8,
-    /// Limit optionally specifies the maximum number of pools to return in the status. If more pools match the filter criteria, the response will be truncated (i.e., len(status.pools) < status.poolCount).
+    /// limit optionally specifies the maximum number of pools to return in the status. If more pools match the filter criteria, the response will be truncated (i.e., len(status.pools) < status.poolCount).
     limit: ?i32 = null,
-    /// PoolName optionally filters to a specific pool name. If not specified, all pools from the specified driver are included. When specified, must be a non-empty valid resource pool name (DNS subdomains separated by "/").
+    /// poolName optionally filters to a specific pool name. If not specified, all pools from the specified driver are included. When specified, must be a non-empty valid resource pool name (DNS subdomains separated by "/").
     poolName: ?[]const u8 = null,
 };
 
 /// ResourcePoolStatusRequestStatus contains the calculated pool status information.
 pub const ResourceV1alpha3ResourcePoolStatusRequestStatus = struct {
-    /// Conditions provide information about the state of the request. A condition with type=Complete or type=Failed will always be set when the status is populated.
+    /// conditions provide information about the state of the request. The final status always has a condition with type=Complete or type=Failed. Before that, a status with only WaitingForPools=True may be set; its poolCount is 0 and pools is empty.
     conditions: ?[]const meta_v1.MetaV1Condition = null,
-    /// PoolCount is the total number of pools that matched the filter criteria, regardless of truncation. This helps users understand how many pools exist even when the response is truncated. A value of 0 means no pools matched the filter criteria.
+    /// poolCount is the total number of pools that matched the filter criteria, regardless of truncation. This helps users understand how many pools exist even when the response is truncated. A value of 0 means no pools matched the filter criteria.
     poolCount: i32,
-    /// Pools contains the first `spec.limit` matching pools, sorted by driver then pool name. If `len(pools) < poolCount`, the list was truncated. When omitted, no pools matched the request filters.
+    /// pools contains the first `spec.limit` matching pools, sorted by driver then pool name. If `len(pools) < poolCount`, the list was truncated. When omitted, no pools matched the request filters.
     pools: ?[]const ResourceV1alpha3PoolStatus = null,
 };
 
 /// ShareableCapacityStatus reports aggregate amounts for a single shareable capacity key.
 pub const ResourceV1alpha3ShareableCapacityStatus = struct {
-    /// Available is Total minus Consumed, never negative.
+    /// available is Total minus Consumed, never negative.
     available: api_resource.ApiResourceQuantity,
-    /// Consumed is the amount drawn by current allocations.
+    /// consumed is the amount drawn by current allocations.
     consumed: api_resource.ApiResourceQuantity,
-    /// Name is the capacity name.
+    /// name is the capacity name.
     name: []const u8,
-    /// Total is the sum of this capacity across shareable devices in the pool.
+    /// total is the sum of this capacity across shareable devices in the pool.
     total: api_resource.ApiResourceQuantity,
 };
 
 /// ShareableSummaryStatus reports aggregate capacity for a pool that contains devices with AllowMultipleAllocations.
 pub const ResourceV1alpha3ShareableSummaryStatus = struct {
-    /// Capacity reports aggregate total, consumed, and available amounts per shareable capacity key across the pool.
+    /// capacity reports aggregate total, consumed, and available amounts per shareable capacity key across the pool.
     capacity: ?[]const ResourceV1alpha3ShareableCapacityStatus = null,
-    /// FullyAvailableDevices is the number of shareable devices with no capacity consumed.
+    /// fullyAvailableDevices is the number of shareable devices with no allocation other than for admin access.
     fullyAvailableDevices: i32,
-    /// PartiallyAvailableDevices is the number of shareable devices with some but not all capacity consumed.
+    /// partiallyAvailableDevices is the number of shareable devices with at least one allocation other than for admin access, regardless of remaining capacity.
     partiallyAvailableDevices: i32,
 };

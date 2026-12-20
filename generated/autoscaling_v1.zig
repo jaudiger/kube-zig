@@ -67,9 +67,9 @@ pub const AutoscalingV1HorizontalPodAutoscalerStatus = struct {
     /// currentCPUUtilizationPercentage is the current average CPU utilization over all pods, represented as a percentage of requested CPU, e.g. 70 means that an average pod is using now 70% of its requested CPU.
     currentCPUUtilizationPercentage: ?i32 = null,
     /// currentReplicas is the current number of replicas of pods managed by this autoscaler.
-    currentReplicas: i32,
+    currentReplicas: ?i32 = null,
     /// desiredReplicas is the  desired number of replicas of pods managed by this autoscaler.
-    desiredReplicas: i32,
+    desiredReplicas: ?i32 = null,
     /// lastScaleTime is the last time the HorizontalPodAutoscaler scaled the number of pods; used by the autoscaler to control how often the number of pods is changed.
     lastScaleTime: ?meta_v1.MetaV1Time = null,
     /// observedGeneration is the most recent generation observed by this autoscaler.
